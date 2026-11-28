@@ -1,4 +1,4 @@
-aimport streamlit as st
+import streamlit as st
 import json, io, os, math
 import pandas as pd
 import fitz
