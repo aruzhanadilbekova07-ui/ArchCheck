@@ -46,6 +46,10 @@ except Exception as e: st.error(f'Не удалось открыть чертё�
 img.thumbnail((3000,3000)); st.image(img,caption='Предпросмотр анализируемого листа',width=850)
 pageid=(ident, int(page) if ext=='pdf' else 0)
 if st.session_state.get('pageid')!=pageid: st.session_state.pageid=pageid; st.session_state.pop('rows',None)
+if st.button('02 / Ввести данные вручную'):
+ st.session_state.rows=[]
+ st.session_state.pop('edit_'+str(pageid),None)
+ st.session_state['manual_mode']=True
 if st.button('02 / Распознать чертёж',type='primary'):
  if not key: st.error('Введите ключ Gemini в настройках.'); st.stop()
  buf=io.BytesIO(); img.convert('RGB').save(buf,format='PNG')
@@ -56,13 +60,20 @@ if st.button('02 / Распознать чертёж',type='primary'):
     response=client.models.generate_content(model=model,contents=[prompt,types.Part.from_bytes(data=buf.getvalue(),mime_type="image/png")],config=types.GenerateContentConfig(response_mime_type="application/json"))
    obj=json.loads(response.text); rows=obj['rooms']; assert isinstance(rows,list)
    st.session_state.rows=[{c:r.get(c) for c in cols} for r in rows if isinstance(r,dict)]
- except Exception as e: st.error('Ошибка распознавания. Проверьте ключ, доступность модели и формат ответа. '+str(e)[:250]); st.stop()
+   st.session_state.pop('edit_'+str(pageid),None)
+   st.session_state['manual_mode']=False
+ except Exception as e:
+  if '503' in str(e): st.warning('Сервис ИИ временно перегружен. Можно продолжить проверку вручную.')
+  elif '404' in str(e): st.warning('Модель недоступна. Можно продолжить проверку вручную.')
+  else: st.warning('Автоматическое распознавание не выполнено. Можно продолжить проверку вручную.')
 if 'rows' not in st.session_state: st.stop()
-st.header('03 / Подтверждение распознанных данных')
+st.header('03 / Подтверждение данных чертежа')
+if st.session_state.get('manual_mode'): st.info('Ручной режим: добавьте помещения через кнопку + в таблице. Вводите только данные с чертежа.')
 st.caption('Сверьте каждое число с чертежом. Пустые значения не считаются соответствием.')
 df=pd.DataFrame(st.session_state.rows,columns=cols)
 for c in ['area','width','height','floor']: df[c]=pd.to_numeric(df[c],errors='coerce')
 edit=st.data_editor(df,num_rows='dynamic',key='edit_'+str(pageid),column_config={'cat':st.column_config.SelectboxColumn('Категория',options=cats),'name':'Помещение','area':'Площадь, м²','width':'Ширина, м','height':'Высота, м','floor':'Этаж','evidence':'Подпись на плане'},use_container_width=True)
+if edit.empty: st.info('Добавьте хотя бы одно помещение.'); st.stop()
 if not st.checkbox('Я сверил данные с исходным чертежом'): st.stop()
 rows=edit.to_dict('records'); results=check(rows,rules,count,scope); t=totals(rows)
 st.header('04 / Предварительная проверка')
