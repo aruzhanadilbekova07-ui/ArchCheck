@@ -1,8 +1,9 @@
 streamlit>=1.40
-google-genai>=1.0
 pandas
 openpyxl
 PyMuPDF
 Pillow
 ezdxf
 matplotlib
+
+pytesseract
