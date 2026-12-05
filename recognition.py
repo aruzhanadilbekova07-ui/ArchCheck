@@ -100,7 +100,7 @@ def image_schedule(img):
     text=pytesseract.image_to_string(crop,lang='rus+eng',config='--psm 6',timeout=25)
     rows=[]; total=None
     for line in text.splitlines():
-        m=re.search(r'^\s*(\d+)\s+([А-Яа-яЁё][А-Яа-яЁё\s–-]+?)\s+(\d+[,.]\d{2})\s*$',line)
+        m=re.search(r'^\s*(\d+)\s+(?:[—–-]\s*)?([А-Яа-яЁё][А-Яа-яЁё\s–-]+?)\s+(\d+[,.]\d{2})\s*$',line)
         if m:
             name=m[2].strip(); cat='kitchen_living' if re.fullmatch(r'кухня[-– ]гостиная',name,re.I) else next((c for c,p in PATTERNS if re.fullmatch(p,name,re.I)),'other')
             rows.append((int(m[1]),row(name,cat,float(m[3].replace(',','.')),'OCR экспликации: '+line)))

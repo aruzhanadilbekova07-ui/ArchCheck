@@ -7,7 +7,7 @@ def num(x):
 
 def totals(rows):
  rs=[r for r in rows if r.get('cat') not in ('door','door_stair','apartment')]
- return {'area':sum(num(r.get('area')) or 0 for r in rs if r.get('cat')!='kitchen_dining'),'living':sum(num(r.get('area')) or 0 for r in rs if r.get('cat') in ('living','bedroom')),'missing':sum(num(r.get('area')) is None or r.get('cat')=='kitchen_dining' for r in rs)}
+ return {'area':sum(num(r.get('area')) or 0 for r in rs ),'living':sum(num(r.get('area')) or 0 for r in rs if r.get('cat') in ('living','bedroom')),'missing':sum(num(r.get('area')) is None for r in rs)}
 
 def check(rows,rules,count,scope,building_class='Неизвестно'):
  out=[]
