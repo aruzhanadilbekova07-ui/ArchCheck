@@ -3,16 +3,16 @@ import json, io, os, math
 import pandas as pd
 import fitz
 from PIL import Image
-from recognition import recognize, extract
+from recognition import recognize, extract, pdf_schedule
 import ezdxf
 from ezdxf.addons.drawing import Frontend, RenderContext
 from ezdxf.addons.drawing.matplotlib import MatplotlibBackend
 import matplotlib.pyplot as plt
 from pathlib import Path
 from core import check, totals
-st.set_page_config(page_title='ArchCheck | Studio',page_icon='📐',layout='wide')
+st.set_page_config(page_title='ArchCheck | Atelier',page_icon='📐',layout='wide')
 st.markdown("""<style>
-.stApp{background:#F5F0E8;color:#34495D} [data-testid="stSidebar"]{background:#EAE2D8;border-right:1px solid #D8C7BC}
+[data-testid="stHeader"]{background:#F5F0E8;color:#34495D} [data-testid="stMetricLabel"],[data-testid="stMetricValue"]{color:#34495D!important} .stApp{background:#F5F0E8;color:#34495D} [data-testid="stSidebar"]{background:#EAE2D8;border-right:1px solid #D8C7BC}
 .block-container{max-width:1250px;padding-top:3.5rem;padding-bottom:4rem} h1,h2,h3{font-family:Georgia,serif;letter-spacing:-.025em;font-weight:500}
 [data-testid="stMetric"]{background:#FCF9F4;border:1px solid #D8C7BC;padding:20px;border-radius:4px}
 [data-testid="stFileUploader"]{background:#FCF9F4;padding:18px;border-radius:4px;border:1px dashed #748A9E}
@@ -21,7 +21,7 @@ st.markdown("""<style>
 .hero h1{color:#34495D;font-size:clamp(2rem,4vw,3.6rem);line-height:1.03;margin:18px 0;padding:0}.hero p{color:#625D59;max-width:420px;line-height:1.6}.eyebrow{font-size:11px;letter-spacing:.18em;color:#783E49;font-weight:700}.hero svg{width:100%;height:auto}.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:24px}.steps span{background:#FCF9F4;border:1px solid #D8C7BC;padding:12px;border-radius:8px;font-size:12px;color:#34495D}.steps b{display:block;color:#783E49;font-size:16px;margin-bottom:4px}.brand{display:flex;align-items:center;gap:12px;margin-bottom:18px;font-weight:750;letter-spacing:.12em}.brand i{background:#783E49;color:#FFFFFF;padding:8px;border-radius:7px;font-style:normal}.brand small{margin-left:auto;color:#748A9E;font-weight:400;letter-spacing:.05em}
 @media(max-width:700px){.block-container{padding:2.8rem .85rem 2rem}.hero{padding:22px;grid-template-columns:1fr;gap:8px}.hero svg{max-height:210px}.steps{grid-template-columns:repeat(2,1fr)}.steps span{padding:9px}.brand small{font-size:10px}}
 </style>""",unsafe_allow_html=True)
-st.markdown('''<div class="brand"><i>AC</i> ARCHCHECK <small>ATELIER / 05</small></div><div class="hero"><div><div class="eyebrow">КАЗАХСТАН · АРХИТЕКТУРНАЯ АНАЛИТИКА</div><h1>Искусство проектировать.<br><span style="color:#783E49">Точность проверять.</span></h1><p>Извлекайте данные помещений, сверяйте требования и формируйте отчёт в едином рабочем пространстве.</p></div><svg viewBox="0 0 420 300" role="img" aria-label="Декоративная аксонометрия, не результат анализа"><defs><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#D8C7BC" stroke-width=".7"/></pattern></defs><rect width="420" height="300" fill="url(#grid)"/><g stroke="#748A9E" stroke-width="2" stroke-linejoin="round"><path d="M30 145L220 45 390 140 200 250Z" fill="#E4E8EA"/><path d="M30 145V165L200 270 390 160V140L200 250Z" fill="#B7C4CF"/><path d="M30 145V110L220 10V45Z M220 10L390 105V140L220 45Z" fill="#F9F5EE"/><path d="M115 198L305 95V65L115 168Z M125 95L295 190V160L125 65Z" fill="#CBD4DB"/><path d="M45 139L105 108 154 135 94 168Z M240 116L290 90 340 119 290 147Z M208 192L253 168 301 195 255 219Z" fill="#783E49" stroke="#A67C83"/></g><g fill="#34495D" font-size="10" font-family="sans-serif"><text x="12" y="290">АРХИТЕКТУРНЫЙ ЭСКИЗ / 01</text><text x="310" y="290">01 — 04</text></g></svg></div><div class="steps"><span><b>01</b>Чертёж</span><span><b>02</b>Извлечение</span><span><b>03</b>Сверка</span><span><b>04</b>Аналитика</span><span><b>05</b>Отчёт</span></div>''',unsafe_allow_html=True)
+st.markdown('''<div class="brand"><i>AC</i> ARCHCHECK <small>ATELIER / 5.2</small></div><div class="hero"><div><div class="eyebrow">КАЗАХСТАН · АРХИТЕКТУРНАЯ АНАЛИТИКА</div><h1>Искусство проектировать.<br><span style="color:#783E49">Точность проверять.</span></h1><p>Извлекайте данные помещений, сверяйте требования и формируйте отчёт в едином рабочем пространстве.</p></div><svg viewBox="0 0 420 300" role="img" aria-label="Декоративная аксонометрия, не результат анализа"><defs><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#D8C7BC" stroke-width=".7"/></pattern></defs><rect width="420" height="300" fill="url(#grid)"/><g stroke="#748A9E" stroke-width="2" stroke-linejoin="round"><path d="M30 145L220 45 390 140 200 250Z" fill="#E4E8EA"/><path d="M30 145V165L200 270 390 160V140L200 250Z" fill="#B7C4CF"/><path d="M30 145V110L220 10V45Z M220 10L390 105V140L220 45Z" fill="#F9F5EE"/><path d="M115 198L305 95V65L115 168Z M125 95L295 190V160L125 65Z" fill="#CBD4DB"/><path d="M45 139L105 108 154 135 94 168Z M240 116L290 90 340 119 290 147Z M208 192L253 168 301 195 255 219Z" fill="#783E49" stroke="#A67C83"/></g><g fill="#34495D" font-size="10" font-family="sans-serif"><text x="12" y="290">АРХИТЕКТУРНЫЙ ЭСКИЗ / 01</text><text x="310" y="290">01 — 04</text></g></svg></div><div class="steps"><span><b>01</b>Чертёж</span><span><b>02</b>Извлечение</span><span><b>03</b>Сверка</span><span><b>04</b>Аналитика</span><span><b>05</b>Отчёт</span></div>''',unsafe_allow_html=True)
 with st.sidebar:
  st.header('Параметры объекта')
  st.caption('Локальное распознавание текста: без API-ключа и регистрации.')
@@ -31,7 +31,7 @@ with st.sidebar:
  st.caption('Источники указаны в библиотеке. Официальную редакцию и применимость необходимо подтвердить. Не заменяет экспертизу.')
 rules=json.loads(Path(__file__).with_name('norms.json').read_text())
 cols=['name','floor','cat','area','width','height','evidence']
-cats=sorted(set(r['cat'] for r in rules)|{'other','corridor','door'})
+cats=sorted(set(r['cat'] for r in rules)|{'other','corridor','door','kitchen_living'})
 with st.expander(f'Библиотека требований · {len(rules)} записей'):
  q=st.text_input('Поиск по требованиям')
  lib=pd.DataFrame(rules)[['id','text','src','url','condition','kind']]
@@ -52,7 +52,7 @@ ext=file.name.rsplit('.',1)[-1].lower()
 if ext=='dwg': st.warning('DWG необходимо экспортировать в PDF или DXF в AutoCAD/ODA Converter и загрузить полученный файл.'); st.stop()
 try:
  if ext=='pdf':
-  doc=fitz.open(stream=raw,filetype='pdf'); page=st.number_input('Страница',1,len(doc),1); p=doc[page-1]; pix=p.get_pixmap(matrix=fitz.Matrix(2,2)); img=Image.open(io.BytesIO(pix.tobytes('png'))); hint=p.get_text()[:20000]
+  doc=fitz.open(stream=raw,filetype='pdf'); page=st.number_input(f'Страница PDF (из {len(doc)})',1,len(doc),1,key='page_'+ident); p=doc[page-1]; pix=p.get_pixmap(matrix=fitz.Matrix(2,2)); img=Image.open(io.BytesIO(pix.tobytes('png'))); hint=p.get_text(); schedule, declared_total=pdf_schedule(p); import re; scales=set(re.findall(r'(?<!\d)1\s*:\s*\d{2,4}(?!\d)',hint)); st.caption('Масштаб по тексту листа: '+(', '.join(sorted(scales)) if scales else 'Не указан'))
  elif ext=='dxf':
   import tempfile
   with tempfile.TemporaryDirectory() as tmp:
@@ -61,10 +61,11 @@ try:
 except Exception as e: st.error(f'Не удалось открыть чертёж: {e}'); st.stop()
 img.thumbnail((3000,3000)); st.image(img,caption='Предпросмотр анализируемого листа',use_container_width=True)
 pageid=(ident, int(page) if ext=='pdf' else 0)
-if st.session_state.get('pageid')!=pageid: st.session_state.pageid=pageid; st.session_state.pop('rows',None); st.session_state.pop('confirmed',None); st.session_state.pop('recognized_text',None)
+if st.session_state.get('pageid')!=pageid: st.session_state.pageid=pageid; st.session_state.pop('rows',None); st.session_state.pop('confirmed',None); st.session_state.pop('recognized_text',None); st.session_state.revision=st.session_state.get('revision',0)+1
 st.header('02 / Извлечение данных')
 manual_col, ai_col = st.columns(2)
 if manual_col.button('Ввести данные вручную',use_container_width=True):
+ st.session_state.revision=st.session_state.get('revision',0)+1
  st.session_state.rows=[]
  st.session_state.pop('edit_'+str(pageid),None)
  st.session_state['manual_mode']=True
@@ -72,7 +73,11 @@ if manual_col.button('Ввести данные вручную',use_container_wi
 if ai_col.button('Распознать чертёж',type='primary',use_container_width=True):
  try:
   with st.spinner('Распознаём подписи на чертеже…'):
-   rows, method, recognized_text = recognize(img,hint)
+   if ext=='pdf' and schedule:
+    rows, method, recognized_text = schedule, 'Экспликация из текстового слоя PDF', hint
+   else:
+    rows, method, recognized_text = recognize(img,hint)
+  st.session_state.revision=st.session_state.get('revision',0)+1
   st.session_state.rows=rows
   st.session_state['recognized_text']=recognized_text
   st.session_state['method']=method
@@ -90,12 +95,29 @@ if 'rows' not in st.session_state:
  st.info('Выберите способ заполнения данных. Ручной режим не требует ИИ.')
  st.stop()
 st.header('03 / Подтверждение данных чертежа')
-if st.session_state.get('manual_mode'): st.info('Ручной режим: добавьте помещения через кнопку + в таблице. Вводите только данные с чертежа.')
+if ext=='pdf' and schedule and not st.session_state.get('manual_mode') and declared_total is not None: st.info(f'Итого по экспликации листа: {declared_total:.2f} м²')
+if st.session_state.get('manual_mode'): st.info('Ручной режим: добавьте помещения через кнопку «Добавить помещение». Вводите только данные с чертежа.')
 st.caption('Сверьте каждое число с чертежом. Пустые значения не считаются соответствием.')
 if not st.session_state.get('manual_mode'): st.warning('Результат автоматического извлечения требует проверки человеком.')
-df=pd.DataFrame(st.session_state.rows,columns=cols)
-for c in ['area','width','height','floor']: df[c]=pd.to_numeric(df[c],errors='coerce')
-edit=st.data_editor(df,num_rows='dynamic',key='edit_'+str(pageid),column_config={'cat':st.column_config.SelectboxColumn('Категория',options=cats),'name':'Помещение','area':'Площадь, м²','width':'Ширина, м','height':'Высота, м','floor':'Этаж','evidence':'Подпись на плане'},use_container_width=True)
+labels={'kitchen_living':'Кухня-гостиная','living':'Гостиная','bedroom':'Жилая комната','kitchen':'Кухня','bathroom':'Санузел / ванная','corridor':'Коридор','other':'Другое','kitchen_dining':'Кухня-столовая','door':'Дверь','apartment':'Квартира'}
+if st.button('Добавить помещение'):
+ st.session_state.rows.append(dict(name='',cat='other'))
+records=[]
+for i,r in enumerate(st.session_state.rows):
+ prefix=f'{pageid}_{i}_{st.session_state.get("revision",0)}'
+ with st.container(border=True):
+  name=st.text_input('Помещение',value=r.get('name') or '',key=prefix+'name')
+  cat=st.selectbox('Категория',cats,index=cats.index(r.get('cat')) if r.get('cat') in cats else cats.index('other'),format_func=lambda c:labels.get(c,c),key=prefix+'cat')
+  values={}
+  for field,label in [('area','Площадь, м²'),('width','Ширина, м'),('height','Высота, м'),('floor','Этаж')]:
+   val=r.get(field); values[field]=st.number_input(label,min_value=0.0,value=float(val) if val is not None else None,key=prefix+field,placeholder='Не указано')
+  if r.get('evidence'): st.caption(r['evidence'])
+  if st.button('Удалить помещение',key=prefix+'delete'):
+   st.session_state.rows.pop(i); st.session_state.revision=st.session_state.get('revision',0)+1; st.session_state.pop('confirmed',None); st.rerun()
+  records.append(dict(name=name,cat=cat,evidence=r.get('evidence',''),**values))
+st.session_state.rows=records
+edit=pd.DataFrame(records,columns=cols)
+for c in ['area','width','height','floor']: edit[c]=pd.to_numeric(edit[c],errors='coerce')
 if edit.empty: st.info('Добавьте хотя бы одно помещение.'); st.stop()
 if not st.checkbox('Я сверил данные с исходным чертежом',key='confirmed'): st.stop()
 rows=edit.to_dict('records'); results=check(rows,rules,count,scope,building_class); t=totals(rows)
@@ -108,11 +130,16 @@ res=res.rename(columns={'room':'Помещение','rule':'Правило ба�
 def status_color(v):
  return 'background-color: #fbe4e4; color: #8b2020' if v=='Отклонение' else ('background-color: #e0efe5; color: #17563c' if v=='Соответствует правилу базы' else 'background-color: #fff2d5; color: #795b14')
 if res.empty: st.info('Для выбранных категорий нет применимых правил в базе.')
-else: st.dataframe(res.style.map(status_color,subset=['Статус']),use_container_width=True,hide_index=True)
+else:
+ for _, item in res.iterrows():
+  with st.container(border=True):
+   st.write(str(item['Помещение'])+' — '+str(item['Статус'])); st.caption(item['Правило базы']); st.write(item['Рекомендация']); st.caption(item['Источник и пункт'])
 st.header('05 / Экспликация и отчёт')
 st.caption('Учебная предварительная проверка. Не является заключением экспертизы.')
 export=edit.rename(columns=dict(zip(cols,['Помещение','Этаж','Категория','Площадь, м²','Ширина, м','Высота, м','Подпись на плане'])))
-st.dataframe(export,use_container_width=True,hide_index=True)
+for r in records:
+ with st.container(border=True):
+  st.write(r['name'] or 'Без названия'); st.caption(f"Площадь: {r['area']} м²" if r['area'] is not None else 'Площадь не указана')
 out=io.BytesIO()
 with pd.ExcelWriter(out,engine='openpyxl') as w:
  export.to_excel(w,index=False,sheet_name='Экспликация'); res.to_excel(w,index=False,sheet_name='Проверка'); pd.DataFrame([t]).rename(columns={'area':'Сумма известных площадей','living':'Жилая площадь','missing':'Без учтённой площади'}).to_excel(w,index=False,sheet_name='ТЭП')
