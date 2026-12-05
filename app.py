@@ -10,6 +10,7 @@ from ezdxf.addons.drawing.matplotlib import MatplotlibBackend
 import matplotlib.pyplot as plt
 from pathlib import Path
 from core import check, totals
+from reports import excel, pdf
 st.set_page_config(page_title='ArchCheck | Atelier',page_icon='📐',layout='wide')
 st.markdown("""<style>
 [data-testid="stHeader"]{background:#F5F0E8;color:#34495D} [data-testid="stMetricLabel"],[data-testid="stMetricValue"]{color:#34495D!important} .stApp{background:#F5F0E8;color:#34495D} [data-testid="stSidebar"]{background:#EAE2D8;border-right:1px solid #D8C7BC}
@@ -21,7 +22,7 @@ st.markdown("""<style>
 .hero h1{color:#34495D;font-size:clamp(2rem,4vw,3.6rem);line-height:1.03;margin:18px 0;padding:0}.hero p{color:#625D59;max-width:420px;line-height:1.6}.eyebrow{font-size:11px;letter-spacing:.18em;color:#783E49;font-weight:700}.hero svg{width:100%;height:auto}.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:24px}.steps span{background:#FCF9F4;border:1px solid #D8C7BC;padding:12px;border-radius:8px;font-size:12px;color:#34495D}.steps b{display:block;color:#783E49;font-size:16px;margin-bottom:4px}.brand{display:flex;align-items:center;gap:12px;margin-bottom:18px;font-weight:750;letter-spacing:.12em}.brand i{background:#783E49;color:#FFFFFF;padding:8px;border-radius:7px;font-style:normal}.brand small{margin-left:auto;color:#748A9E;font-weight:400;letter-spacing:.05em}
 @media(max-width:700px){.block-container{padding:2.8rem .85rem 2rem}.hero{padding:22px;grid-template-columns:1fr;gap:8px}.hero svg{max-height:210px}.steps{grid-template-columns:repeat(2,1fr)}.steps span{padding:9px}.brand small{font-size:10px}}
 </style>""",unsafe_allow_html=True)
-st.markdown('''<div class="brand"><i>AC</i> ARCHCHECK <small>ATELIER / 5.2</small></div><div class="hero"><div><div class="eyebrow">КАЗАХСТАН · АРХИТЕКТУРНАЯ АНАЛИТИКА</div><h1>Искусство проектировать.<br><span style="color:#783E49">Точность проверять.</span></h1><p>Извлекайте данные помещений, сверяйте требования и формируйте отчёт в едином рабочем пространстве.</p></div><svg viewBox="0 0 420 300" role="img" aria-label="Декоративная аксонометрия, не результат анализа"><defs><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#D8C7BC" stroke-width=".7"/></pattern></defs><rect width="420" height="300" fill="url(#grid)"/><g stroke="#748A9E" stroke-width="2" stroke-linejoin="round"><path d="M30 145L220 45 390 140 200 250Z" fill="#E4E8EA"/><path d="M30 145V165L200 270 390 160V140L200 250Z" fill="#B7C4CF"/><path d="M30 145V110L220 10V45Z M220 10L390 105V140L220 45Z" fill="#F9F5EE"/><path d="M115 198L305 95V65L115 168Z M125 95L295 190V160L125 65Z" fill="#CBD4DB"/><path d="M45 139L105 108 154 135 94 168Z M240 116L290 90 340 119 290 147Z M208 192L253 168 301 195 255 219Z" fill="#783E49" stroke="#A67C83"/></g><g fill="#34495D" font-size="10" font-family="sans-serif"><text x="12" y="290">АРХИТЕКТУРНЫЙ ЭСКИЗ / 01</text><text x="310" y="290">01 — 04</text></g></svg></div><div class="steps"><span><b>01</b>Чертёж</span><span><b>02</b>Извлечение</span><span><b>03</b>Сверка</span><span><b>04</b>Аналитика</span><span><b>05</b>Отчёт</span></div>''',unsafe_allow_html=True)
+st.markdown('''<div class="brand"><i>AC</i> ARCHCHECK <small>ATELIER / 5.4</small></div><div class="hero"><div><div class="eyebrow">КАЗАХСТАН · АРХИТЕКТУРНАЯ АНАЛИТИКА</div><h1>Искусство проектировать.<br><span style="color:#783E49">Точность проверять.</span></h1><p>Извлекайте данные помещений, сверяйте требования и формируйте отчёт в едином рабочем пространстве.</p></div><svg viewBox="0 0 420 300" role="img" aria-label="Декоративная аксонометрия, не результат анализа"><defs><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#D8C7BC" stroke-width=".7"/></pattern></defs><rect width="420" height="300" fill="url(#grid)"/><g stroke="#748A9E" stroke-width="2" stroke-linejoin="round"><path d="M30 145L220 45 390 140 200 250Z" fill="#E4E8EA"/><path d="M30 145V165L200 270 390 160V140L200 250Z" fill="#B7C4CF"/><path d="M30 145V110L220 10V45Z M220 10L390 105V140L220 45Z" fill="#F9F5EE"/><path d="M115 198L305 95V65L115 168Z M125 95L295 190V160L125 65Z" fill="#CBD4DB"/><path d="M45 139L105 108 154 135 94 168Z M240 116L290 90 340 119 290 147Z M208 192L253 168 301 195 255 219Z" fill="#783E49" stroke="#A67C83"/></g><g fill="#34495D" font-size="10" font-family="sans-serif"><text x="12" y="290">АРХИТЕКТУРНЫЙ ЭСКИЗ / 01</text><text x="310" y="290">01 — 04</text></g></svg></div><div class="steps"><span><b>01</b>Чертёж</span><span><b>02</b>Извлечение</span><span><b>03</b>Сверка</span><span><b>04</b>Аналитика</span><span><b>05</b>Отчёт</span></div>''',unsafe_allow_html=True)
 with st.sidebar:
  st.header('Параметры объекта')
  st.caption('Локальное распознавание текста: без API-ключа и регистрации.')
@@ -77,6 +78,9 @@ if ai_col.button('Распознать чертёж',type='primary',use_containe
     rows, method, recognized_text = schedule, 'Экспликация из текстового слоя PDF', hint
    else:
     rows, method, recognized_text = recognize(img,hint)
+    if ext=='pdf':
+     for r in rows: r['area']=None
+     method += ' — экспликация не подтверждена; площади вводятся вручную'
   st.session_state.revision=st.session_state.get('revision',0)+1
   st.session_state.rows=rows
   st.session_state['recognized_text']=recognized_text
@@ -122,7 +126,9 @@ if edit.empty: st.info('Добавьте хотя бы одно помещени
 if not st.checkbox('Я сверил данные с исходным чертежом',key='confirmed'): st.stop()
 rows=edit.to_dict('records'); results=check(rows,rules,count,scope,building_class); t=totals(rows)
 st.header('04 / Предварительная проверка')
-a,b,c=st.columns(3); a.metric('Сумма известных площадей',f"{t['area']:.2f} м²"); b.metric('Жилая площадь (известная)',f"{t['living']:.2f} м²"); c.metric('Замечания',sum(r['status']=='Отклонение' for r in results))
+a,b,c=st.columns(3); a.metric('Сумма известных площадей',f"{t['area']:.2f} м²"); b.metric('Жилая площадь (известная)',f"{t['living']:.2f} м²"); c.metric('Отклонения',sum(r['status']=='Отклонение' for r in results))
+st.write('Проверено:',sum(r['status'] in ('Отклонение','Соответствует правилу базы') for r in results),'· Не проверено:',sum(r['status'] not in ('Отклонение','Соответствует правилу базы') for r in results))
+if not any(r['status'] in ('Отклонение','Соответствует правилу базы') for r in results): st.warning('Ни одно числовое требование не проверено. Это не означает соответствие.')
 st.caption(f"Помещений без площади: {t['missing']}. Сумма не является официальной общей площадью квартиры.")
 res=pd.DataFrame(results,columns=['room','rule','status','actual','required','source'])
 res['recommendation']=res.apply(lambda r: f"Проверить возможность увеличения параметра на {r['required']-r['actual']:.2f} (в единицах правила)." if r['status']=='Отклонение' else ('Уточнить исходные данные и применимость правила.' if r['status']!='Соответствует правилу базы' else '—'),axis=1) if not res.empty else pd.Series(dtype=str)
@@ -133,14 +139,16 @@ if res.empty: st.info('Для выбранных категорий нет пр�
 else:
  for _, item in res.iterrows():
   with st.container(border=True):
-   st.write(str(item['Помещение'])+' — '+str(item['Статус'])); st.caption(item['Правило базы']); st.write(item['Рекомендация']); st.caption(item['Источник и пункт'])
+   st.write(str(item['Помещение'])+' — '+str(item['Статус'])); st.caption(item['Правило базы']); st.write(f"Факт: {item['Факт']:.2f} · Порог базы: {item['Порог']}" if pd.notna(item['Факт']) and pd.notna(item['Порог']) else 'Числовая проверка требует уточнения'); st.write(item['Рекомендация']); st.caption(item['Источник и пункт'])
 st.header('05 / Экспликация и отчёт')
 st.caption('Учебная предварительная проверка. Не является заключением экспертизы.')
 export=edit.rename(columns=dict(zip(cols,['Помещение','Этаж','Категория','Площадь, м²','Ширина, м','Высота, м','Подпись на плане'])))
 for r in records:
  with st.container(border=True):
   st.write(r['name'] or 'Без названия'); st.caption(f"Площадь: {r['area']} м²" if r['area'] is not None else 'Площадь не указана')
-out=io.BytesIO()
-with pd.ExcelWriter(out,engine='openpyxl') as w:
- export.to_excel(w,index=False,sheet_name='Экспликация'); res.to_excel(w,index=False,sheet_name='Проверка'); pd.DataFrame([t]).rename(columns={'area':'Сумма известных площадей','living':'Жилая площадь','missing':'Без учтённой площади'}).to_excel(w,index=False,sheet_name='ТЭП')
-st.download_button('Скачать Excel',out.getvalue(),'ArchCheck.xlsx',mime='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+export['Категория']=export['Категория'].map(lambda x:labels.get(x,x))
+summary=pd.DataFrame([{'Файл':file.name,'Страница PDF':int(page) if ext=='pdf' else '—','Сумма известных площадей':t['area'],'Жилая площадь (известная)':t['living'],'Без площади':t['missing'],'Соответствует':sum(r['status']=='Соответствует правилу базы' for r in results),'Отклонения':sum(r['status']=='Отклонение' for r in results),'Не проверено':sum(r['status'] not in ('Отклонение','Соответствует правилу базы') for r in results),'Ограничение':'Учебная проверка; не экспертиза. База требует официальной сверки.'}])
+missing=res[~res['Статус'].isin(['Отклонение','Соответствует правилу базы'])]
+sheets={'01 Сводка':summary,'02 Экспликация':export,'03 Нарушения':res[res['Статус']=='Отклонение'],'04 Нормативы':res,'05 Рекомендации':res[['Помещение','Правило базы','Рекомендация']],'06 Недостающие данные':missing}
+st.download_button('Скачать аналитический Excel',excel(sheets),'ArchCheck_5_4.xlsx',mime='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+st.download_button('Скачать заключение PDF',pdf(sheets),'ArchCheck_5_4.pdf',mime='application/pdf')

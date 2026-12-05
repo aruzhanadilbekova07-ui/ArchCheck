@@ -45,7 +45,7 @@ def recognize(img,hint=''):
   if i not in assigned and j not in used: assigned[i]=j; used.add(j)
  rows=[]
  for i,(name,cat,x,y) in enumerate(labels):
-  v=nums[assigned[i]][0] if i in assigned else None
+  v=None
   rows.append(row(name,cat,v,'OCR: '+name+(f' / {v} (предположение)' if v else '')))
  return rows or extract(hint),'OCR с координатами; площади предположительные', ' '.join(texts)
 
@@ -73,3 +73,47 @@ def pdf_schedule(page):
                 total=float(re.search(r'(\d+[,.]\d{2})\s*м[²2]',s)[1].replace(',','.')); break
         if rows: return rows,total
     return [],None
+
+# Prefer explicit room tags and schedule columns; never pair arbitrary PDF numbers.
+_spatial_schedule = pdf_schedule
+def pdf_schedule(page):
+    text=page.get_text()
+    m=re.search(r'Экспликация помещений[^\n]*\n\s*№\s*\n(.*?)\nНаименование\s*\n(.*?)\nПлощадь\s*\n((?:\d+[,.]\d{2}\s*\n)+)(\d+[,.]\d{2})\s*м[²2]',text,re.S|re.I)
+    if m:
+        ids=m[1].split(); names=m[2].splitlines(); areas=m[3].split(); total=float(m[4].replace(',','.'))
+        if len(ids)==len(names)==len(areas) and all(x.isdigit() for x in ids):
+            rows=[]
+            for n,a in zip(names,areas):
+                cat='kitchen_living' if re.fullmatch(r'кухня[-– ]гостиная',n,re.I) else next((c for c,p in PATTERNS if re.fullmatch(p,n,re.I)),'other')
+                rows.append(row(n,cat,float(a.replace(',','.')),'Экспликация PDF'))
+            if abs(sum(r['area'] for r in rows)-total)<.05: return rows,total
+    rows,total=_spatial_schedule(page)
+    if rows and total is not None and abs(sum(r['area'] for r in rows)-total)<.05: return rows,total
+    return [],None
+
+# Read the visible schedule as rows, not arbitrary nearby dimensions.
+def image_schedule(img):
+    im=ImageOps.exif_transpose(img).convert('L')
+    w,h=im.size
+    crop=im.crop((int(w*.65),int(h*.60),w,h))
+    crop=ImageOps.autocontrast(crop.resize((crop.width*3,crop.height*3),Image.Resampling.LANCZOS))
+    text=pytesseract.image_to_string(crop,lang='rus+eng',config='--psm 6',timeout=25)
+    rows=[]; total=None
+    for line in text.splitlines():
+        m=re.search(r'^\s*(\d+)\s+([А-Яа-яЁё][А-Яа-яЁё\s–-]+?)\s+(\d+[,.]\d{2})\s*$',line)
+        if m:
+            name=m[2].strip(); cat='kitchen_living' if re.fullmatch(r'кухня[-– ]гостиная',name,re.I) else next((c for c,p in PATTERNS if re.fullmatch(p,name,re.I)),'other')
+            rows.append((int(m[1]),row(name,cat,float(m[3].replace(',','.')),'OCR экспликации: '+line)))
+        elif rows:
+            m=re.fullmatch(r'\s*(\d+[,.]\d{2})\s*м[²2?]?\s*',line)
+            if m: total=float(m[1].replace(',','.'))
+    if len(rows)>=2 and len({i for i,r in rows})==len(rows) and total is not None and abs(sum(r['area'] for i,r in rows)-total)<.03:
+        return [r for i,r in rows],text
+    return [],text
+
+_old_recognize=recognize
+def recognize(img,hint=''):
+    rows,text=image_schedule(img)
+    if rows: return rows,'OCR экспликации: сумма совпадает; требуется сверка',text
+    rows,method,raw=_old_recognize(img,hint)
+    return rows,method+'; таблица не подтверждена',text+'\n'+raw
