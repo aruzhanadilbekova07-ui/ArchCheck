@@ -21,7 +21,7 @@ def excel(sheets):
 
 def pdf(sheets):
     # MuPDF built-in Cyrillic-capable font; HTML layout wraps and paginates.
-    story_html='<h1>ArchCheck Atelier 5.3</h1><p>Предварительная учебная проверка. Не заключение экспертизы. Нормативная база требует официальной сверки.</p>'
+    story_html='<h1>ArchCheck Atelier 6.0 AI</h1><p>Предварительная учебная проверка. Не заключение экспертизы. Нормативная база требует официальной сверки.</p>'
     for name,df in sheets.items():
         story_html+='<h2>'+html.escape(name)+'</h2>'
         for _,r in df.iterrows():

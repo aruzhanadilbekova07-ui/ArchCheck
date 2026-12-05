@@ -7,3 +7,5 @@ ezdxf
 matplotlib
 
 pytesseract
+
+requests>=2.31
