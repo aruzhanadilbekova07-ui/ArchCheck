@@ -24,8 +24,16 @@ st.markdown("""<style>
 .hero{position:relative;overflow:hidden;background:#FCF9F4;border:1px solid #D8C7BC;border-radius:3px;padding:36px;display:grid;grid-template-columns:1.1fr 1fr;align-items:center;gap:24px;margin-bottom:20px}
 .hero h1{color:#34495D;font-size:clamp(2rem,4vw,3.6rem);line-height:1.03;margin:18px 0;padding:0}.hero p{color:#625D59;max-width:420px;line-height:1.6}.eyebrow{font-size:11px;letter-spacing:.18em;color:#783E49;font-weight:700}.hero svg{width:100%;height:auto}.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:24px}.steps span{background:#FCF9F4;border:1px solid #D8C7BC;padding:12px;border-radius:8px;font-size:12px;color:#34495D}.steps b{display:block;color:#783E49;font-size:16px;margin-bottom:4px}.brand{display:flex;align-items:center;gap:12px;margin-bottom:18px;font-weight:750;letter-spacing:.12em}.brand i{background:#783E49;color:#FFFFFF;padding:8px;border-radius:7px;font-style:normal}.brand small{margin-left:auto;color:#748A9E;font-weight:400;letter-spacing:.05em}
 @media(max-width:700px){.block-container{padding:2.8rem .85rem 2rem}.hero{padding:22px;grid-template-columns:1fr;gap:8px}.hero svg{max-height:210px}.steps{grid-template-columns:repeat(2,1fr)}.steps span{padding:9px}.brand small{font-size:10px}}
+
+.ac-status-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0 20px}
+.ac-status{border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:8px;border:1px solid;min-height:105px}
+.ac-status strong{font-size:27px;line-height:1.1}.ac-status span{font-size:14px;font-weight:600}
+.ac-pass{background:#E4F4EA;color:#165A35;border-color:#9BCBAE}
+.ac-fail{background:#FCE7E7;color:#8B2020;border-color:#E5A9A9}
+.ac-unknown{background:#FFF2D6;color:#72530C;border-color:#E6CB83}
+@media(max-width:720px){.ac-status-grid{grid-template-columns:1fr}.ac-status{min-height:auto;padding:14px}}
 </style>""",unsafe_allow_html=True)
-st.markdown('''<div class="brand"><i>AC</i> ARCHCHECK <small>ATELIER / 8.0 AI</small></div><div class="hero"><div><div class="eyebrow">КАЗАХСТАН · АРХИТЕКТУРНАЯ АНАЛИТИКА</div><h1>Искусство проектировать.<br><span style="color:#783E49">Точность проверять.</span></h1><p>Извлекайте данные помещений, сверяйте требования и формируйте отчёт в едином рабочем пространстве.</p></div><svg viewBox="0 0 420 300" role="img" aria-label="Декоративная аксонометрия, не результат анализа"><defs><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#D8C7BC" stroke-width=".7"/></pattern></defs><rect width="420" height="300" fill="url(#grid)"/><g stroke="#748A9E" stroke-width="2" stroke-linejoin="round"><path d="M30 145L220 45 390 140 200 250Z" fill="#E4E8EA"/><path d="M30 145V165L200 270 390 160V140L200 250Z" fill="#B7C4CF"/><path d="M30 145V110L220 10V45Z M220 10L390 105V140L220 45Z" fill="#F9F5EE"/><path d="M115 198L305 95V65L115 168Z M125 95L295 190V160L125 65Z" fill="#CBD4DB"/><path d="M45 139L105 108 154 135 94 168Z M240 116L290 90 340 119 290 147Z M208 192L253 168 301 195 255 219Z" fill="#783E49" stroke="#A67C83"/></g><g fill="#34495D" font-size="10" font-family="sans-serif"><text x="12" y="290">АРХИТЕКТУРНЫЙ ЭСКИЗ / 01</text><text x="310" y="290">01 — 04</text></g></svg></div><div class="steps"><span><b>01</b>Чертёж</span><span><b>02</b>Извлечение</span><span><b>03</b>Сверка</span><span><b>04</b>Аналитика</span><span><b>05</b>Отчёт</span></div>''',unsafe_allow_html=True)
+st.markdown('''<div class="brand"><i>AC</i> ARCHCHECK <small>ATELIER / 8.1 AI</small></div><div class="hero"><div><div class="eyebrow">КАЗАХСТАН · АРХИТЕКТУРНАЯ АНАЛИТИКА</div><h1>Искусство проектировать.<br><span style="color:#783E49">Точность проверять.</span></h1><p>Извлекайте данные помещений, сверяйте требования и формируйте отчёт в едином рабочем пространстве.</p></div><svg viewBox="0 0 420 300" role="img" aria-label="Декоративная аксонометрия, не результат анализа"><defs><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#D8C7BC" stroke-width=".7"/></pattern></defs><rect width="420" height="300" fill="url(#grid)"/><g stroke="#748A9E" stroke-width="2" stroke-linejoin="round"><path d="M30 145L220 45 390 140 200 250Z" fill="#E4E8EA"/><path d="M30 145V165L200 270 390 160V140L200 250Z" fill="#B7C4CF"/><path d="M30 145V110L220 10V45Z M220 10L390 105V140L220 45Z" fill="#F9F5EE"/><path d="M115 198L305 95V65L115 168Z M125 95L295 190V160L125 65Z" fill="#CBD4DB"/><path d="M45 139L105 108 154 135 94 168Z M240 116L290 90 340 119 290 147Z M208 192L253 168 301 195 255 219Z" fill="#783E49" stroke="#A67C83"/></g><g fill="#34495D" font-size="10" font-family="sans-serif"><text x="12" y="290">АРХИТЕКТУРНЫЙ ЭСКИЗ / 01</text><text x="310" y="290">01 — 04</text></g></svg></div><div class="steps"><span><b>01</b>Чертёж</span><span><b>02</b>Извлечение</span><span><b>03</b>Сверка</span><span><b>04</b>Аналитика</span><span><b>05</b>Отчёт</span></div>''',unsafe_allow_html=True)
 with st.sidebar:
  st.header('Параметры объекта')
  st.caption('Gemini AI + локальная проверка требований.')
@@ -60,6 +68,11 @@ with st.expander(f'Библиотека требований · {len(rules)} з�
  lib=pd.DataFrame(rules,columns=['id','text','src','url','condition','kind'])
  if q: lib=lib[lib.astype(str).apply(lambda x:x.str.contains(q,case=False,regex=False)).any(axis=1)]
  st.dataframe(lib, column_config={'url':st.column_config.LinkColumn('Источник')},hide_index=True,use_container_width=True)
+with st.expander('📖 Как пользоваться ArchCheck — инструкция для первого запуска', expanded=True):
+ st.markdown("""**ArchCheck — учебная предварительная проверка планировки по выбранным требованиям базы РК.**\n\n**Шаг 1.** Слева выберите назначение здания. Убедитесь, что оно соответствует вашему чертежу.\n\n**Шаг 2.** Загрузите **PDF, PNG, JPG или DXF**. В многостраничном PDF выберите нужный лист.\n\n**Шаг 3.** Выберите **Gemini AI** для распознавания (требуется настроенный ключ и согласие) или локальный OCR. Также доступен ручной ввод.\n\n**Шаг 4.** Проверьте каждое помещение и его размеры: ИИ может ошибаться при чтении чертежа. Исправьте или добавьте данные. Затем поставьте отметку подтверждения.\n\n**Шаг 5.** Посмотрите на цветовые статусы: **🟢 зелёный** — проверенное правило базы выполнено; **🔴 красный** — обнаружено отклонение; **🟡 жёлтый** — данных недостаточно или правило не удалось применить.\n\n**Шаг 6.** При необходимости задайте вопрос Gemini и скачайте отчёт PDF или Excel.\n\n*Зелёный статус не означает соответствие всего здания всем нормам или прохождение экспертизы.*""")
+with st.expander('🟢 🔴 🟡 Как понимать результаты проверки'):
+ st.markdown('**🟢 Соответствует правилу базы** — конкретное проверенное числовое условие выполнено.\n\n**🔴 Отклонение** — фактическое значение ниже порога этого правила.\n\n**🟡 Недостаточно данных / уточнить применимость** — автоматический вывод делать нельзя.\n\n**Важно:** всегда проверяйте назначение здания и действующую редакцию норм. Архитектурная экспертиза не заменяется этим приложением.')
+
 st.caption('DWG: предварительно экспортируйте в PDF или DXF. Максимум 25 МБ.')
 file=st.file_uploader('01 / Загрузите план',type=['pdf','png','jpg','jpeg','dxf'])
 if not file:
@@ -181,6 +194,26 @@ if object_type=='Кафе / ресторан / столовая':
   results.append(food_check(kind,seats,area,applicable))
 
 a,b,c=st.columns(3); a.metric('Сумма известных площадей',f"{t['area']:.2f} м²"); b.metric('Жилая площадь (известная)' if object_type in ('Квартира','Многоквартирный дом','Частный дом','Общежитие') else 'Помещения',f"{t['living']:.2f} м²" if object_type in ('Квартира','Многоквартирный дом','Частный дом','Общежитие') else len(rows)); c.metric('Отклонения',sum(r['status']=='Отклонение' for r in results))
+# Явные статусы: зелёный / красный / жёлтый, при этом неизвестное НЕ считается успехом.
+passed=sum(r['status']=='Соответствует правилу базы' for r in results)
+failed=sum(r['status']=='Отклонение' for r in results)
+unknown=sum(r['status'] not in ('Соответствует правилу базы','Отклонение') for r in results)
+summary_cards = f"""
+<div class='ac-status-grid' role='group' aria-label='Результаты предварительной проверки'>
+<div class='ac-status ac-pass'><strong>🟢 {passed}</strong><span>Соответствует правилу базы</span></div>
+<div class='ac-status ac-fail'><strong>🔴 {failed}</strong><span>Отклонения от правила</span></div>
+<div class='ac-status ac-unknown'><strong>🟡 {unknown}</strong><span>Требуют уточнения</span></div>
+</div>"""
+st.markdown(summary_cards,unsafe_allow_html=True)
+if failed:
+ st.error(f'🔴 Найдено отклонений: {failed}. Ознакомьтесь с фактами, порогами и источниками ниже; это предварительный результат.')
+elif passed and not unknown:
+ st.success(f'🟢 По {passed} проверенным правилам базы отклонений не найдено. Это НЕ подтверждение соответствия всем нормам.')
+elif passed:
+ st.warning(f'🟡 Проверено успешно: {passed}; ещё {unknown} требований требуют уточнения. Вывод о полном соответствии делать нельзя.')
+else:
+ st.warning('🟡 Пока нет подтверждённых результатов проверки: добавьте и уточните параметры.')
+
 st.write('Проверено:',sum(r['status'] in ('Отклонение','Соответствует правилу базы') for r in results),'· Не проверено:',sum(r['status'] not in ('Отклонение','Соответствует правилу базы') for r in results))
 if not any(r['status'] in ('Отклонение','Соответствует правилу базы') for r in results): st.warning('Ни одно числовое требование не проверено. Это не означает соответствие.')
 st.caption(f"Помещений без площади: {t['missing']}. Сумма не является официальной общей площадью объекта.")
@@ -193,7 +226,7 @@ if res.empty: st.info('Для выбранных категорий нет пр�
 else:
  for _, item in res.iterrows():
   with st.container(border=True):
-   st.write(str(item['Помещение'])+' — '+str(item['Статус'])); st.caption(item['Правило базы']); st.write(f"Факт: {item['Факт']:.2f} · Порог базы: {item['Порог']}" if pd.notna(item['Факт']) and pd.notna(item['Порог']) else 'Числовая проверка требует уточнения'); st.write(item['Рекомендация']); st.caption(item['Источник и пункт'])
+   st.markdown(('🟢 **' if item['Статус']=='Соответствует правилу базы' else ('🔴 **' if item['Статус']=='Отклонение' else '🟡 **')) + str(item['Помещение']) + ' — ' + str(item['Статус']) + '**'); st.caption(item['Правило базы']); st.write(f"Факт: {item['Факт']:.2f} · Порог базы: {item['Порог']}" if pd.notna(item['Факт']) and pd.notna(item['Порог']) else 'Числовая проверка требует уточнения'); st.write(item['Рекомендация']); st.caption(item['Источник и пункт'])
 st.header('05 / AI Assistant')
 context_id=hashlib.sha256(str((pageid,object_type,records,results)).encode()).hexdigest()
 if st.session_state.get('analysis_context')!=context_id:
@@ -220,5 +253,5 @@ summary=pd.DataFrame([{'Назначение':object_type,'Файл':file.name,'
 missing=res[~res['Статус'].isin(['Отклонение','Соответствует правилу базы'])]
 sheets={'01 Сводка':summary,'02 Экспликация':export,'03 Нарушения':res[res['Статус']=='Отклонение'],'04 Нормативы':res,'05 Рекомендации':res[['Помещение','Правило базы','Рекомендация']],'06 Недостающие данные':missing}
 if st.session_state.get('ai_notes') or st.session_state.get('ai_answer'): sheets['07 AI рекомендации']=pd.DataFrame([{'Наблюдения ИИ':st.session_state.get('ai_notes',''),'Ответ ИИ':st.session_state.get('ai_answer','')}])
-st.download_button('Скачать аналитический Excel',excel(sheets),'ArchCheck_8_0.xlsx',mime='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
-st.download_button('Скачать заключение PDF',pdf(sheets),'ArchCheck_8_0.pdf',mime='application/pdf')
+st.download_button('Скачать аналитический Excel',excel(sheets),'ArchCheck_8_1.xlsx',mime='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+st.download_button('Скачать заключение PDF',pdf(sheets),'ArchCheck_8_1.pdf',mime='application/pdf')
