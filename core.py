@@ -20,5 +20,5 @@ def check(rows,rules,count,scope,building_class='Неизвестно'):
    if u['kind']=='справка' or (u.get('classes') and building_class=='Неизвестно') or (u.get('minRooms') and not count) or (scope!='Одна квартира' and u['cat']!='concierge') or (scope=='Одна квартира' and u['cat']=='concierge'): status='Уточнить применимость'
    elif v is None: status='Нет данных'
    else: status='Соответствует правилу базы' if v>=u['val'] else 'Отклонение'
-   out.append(dict(room=row.get('name'),rule=u['text'],status=status,actual=v,required=u['val'],source=u['src']+' | '+u['url']))
+   out.append(dict(room=row.get('name'),rule=u['text'],status=status,actual=v,required=u['val'],source=u['src']+' | '+u['url'], kind=u.get('kind','порог'), field=u['field'], category=u['cat'], rule_id=u.get('id','')))
  return out

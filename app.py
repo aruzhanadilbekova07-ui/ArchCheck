@@ -15,6 +15,7 @@ from PIL import Image
 
 from ai_engine import GeminiError, call, vision
 from core import check, totals
+from status_logic import split_results, status_message
 from library import TYPES, TOPICS, load_documents, retrieve
 from quality import FOOD, food_check, reconcile
 from recognition import image_schedule, pdf_schedule, recognize
@@ -112,7 +113,7 @@ with st.sidebar:
     st.markdown('### ⚙️ Параметры проекта')
     object_type=st.selectbox('Назначение',TYPES,key='object_type')
     building_scope=st.selectbox('Объект',['Одна квартира','Общие зоны здания'],key='building_scope')
-    building_class=st.selectbox('Класс жилья',['Неизвестно','I','II','III','IV','Малогабаритное'],key='building_class')
+    building_class=st.selectbox('Класс жилья',['Неизвестно','I','II','III','IV','Малогабаритное'],key='building_class',help='Выберите класс по документации проекта. Без подтверждения класса часть требований нельзя оценить зелёным/красным.')
     room_count=st.number_input('Количество жилых комнат',min_value=0,max_value=20,value=0,key='room_count')
     st.divider()
     st.caption('ArchCheck — помощник для предварительной проверки, не заключение экспертизы.')
@@ -131,7 +132,7 @@ with st.sidebar:
             st.session_state.pop(key,None)
         st.session_state.revision+=1;st.session_state.step=0;st.rerun()
 
-st.markdown('<div class="ac-top"><div class="ac-logo"><strong>AC</strong> ArchCheck</div><div><span class="ac-tag">ARCHITECTURAL INTELLIGENCE</span> &nbsp; <span class="ac-version">ATELIER 9.0</span></div></div>',unsafe_allow_html=True)
+st.markdown('<div class="ac-top"><div class="ac-logo"><strong>AC</strong> ArchCheck</div><div><span class="ac-tag">ARCHITECTURAL INTELLIGENCE</span> &nbsp; <span class="ac-version">ATELIER 9.1</span></div></div>',unsafe_allow_html=True)
 current=st.session_state.step
 st.markdown('<div class="ac-steps">'+''.join(f'<div class="ac-step {"active" if i==current else "done" if i<current else ""}"><b>0{i+1}</b>{label}</div>' for i,label in enumerate(STEP_LABELS))+'</div>',unsafe_allow_html=True)
 
@@ -297,15 +298,18 @@ results=check(rows,rules,room_count,building_scope,building_class)
 # Restaurant area check is opt-in, with applicability explicitly confirmed.
 if object_type=='Кафе / ресторан / столовая' and st.session_state.get('food_valid'):
     results.append(food_check(st.session_state.food_kind,st.session_state.food_seats,st.session_state.food_area,True))
-passed=sum(r['status']=='Соответствует правилу базы' for r in results)
-failed=sum(r['status']=='Отклонение' for r in results)
-unknown=sum(r['status'] not in ('Соответствует правилу базы','Отклонение') for r in results)
+parts=split_results(results)
+scored=parts['scored']
+references=parts['references']
+passed=len(parts['passed'])
+failed=len(parts['failed'])
+unknown=len(parts['unknown'])
 areas=totals(rows)
 
 # 2 — RESULTS: real rule results only; no false overall success.
 if current==2:
     st.markdown('<div class="ac-section-title"><h2>Результаты проверки</h2></div><p class="ac-subtitle">Зелёный — правило выполнено, красный — отклонение, жёлтый — требуется уточнение.</p>',unsafe_allow_html=True)
-    card_metrics([('Помещений',len(rows),''),('Соответствует',passed,'pass'),('Отклонений',failed,'fail'),('Уточнить',unknown,'unknown')])
+    card_metrics([('Проверено численно',passed+failed,''),('Соответствует',passed,'pass'),('Отклонений',failed,'fail'),('Нужны данные',unknown,'unknown')])
     if not rules and object_type!='Кафе / ресторан / столовая':
         st.warning('Для этого типа здания числовая база пока не подключена. Архитектурные выводы ИИ не являются нормативной проверкой.')
     if object_type=='Кафе / ресторан / столовая':
@@ -314,10 +318,13 @@ if current==2:
             st.number_input('Посадочных мест',0,10000,0,key='food_seats')
             st.number_input('Площадь зала, м²',min_value=0.0,value=None,key='food_area')
             st.checkbox('Подтверждаю применимость выбранного требования',key='food_valid')
-    if failed: st.error(f'{failed} отклонений требуют внимания. Откройте карточку для источника и расчёта.')
-    elif passed and not unknown:st.success(f'{passed} отдельных проверенных правил выполнено. Это не означает соответствия здания всем нормам.')
-    elif passed:st.warning(f'Выполнено правил: {passed}; ещё {unknown} необходимо уточнить.')
-    else:st.warning('Пока нет подтверждённых числовых результатов. Нужны применимые правила и исходные параметры.')
+    if building_class=='Неизвестно' and object_type in ('Квартира','Многоквартирный дом'):
+        st.info('Чтобы определить зелёные и красные результаты, выберите подтверждённый класс жилья в параметрах проекта слева. Не угадывайте класс.')
+    message=status_message(parts)
+    if failed:st.error(message)
+    elif passed:st.success(message+' Зелёный статус относится только к указанному правилу.')
+    else:st.warning(message)
+    if references:st.caption(f'Ещё {len(references)} справочных записей не входят в числовые результаты.')
     left,right=st.columns([.8,1.2],gap='large')
     with left:
         with st.container(border=True):
@@ -332,8 +339,8 @@ if current==2:
     with right:
         with st.container(border=True):
             st.subheader('Проверенные требования')
-            if not results:st.info('Подходящие числовые правила отсутствуют. Можно задать вопрос ИИ или сформировать отчёт с ограничениями.')
-            for i,r in enumerate(results):
+            if not scored:st.info('Подходящие числовые правила отсутствуют. Уточните класс здания, категорию помещения или проверьте библиотеку.')
+            for i,r in enumerate(scored):
                 kind='pass' if r['status']=='Соответствует правилу базы' else 'fail' if r['status']=='Отклонение' else 'unknown'
                 symbol={'pass':'✓','fail':'✕','unknown':'?'}[kind]
                 room_title=html.escape(str(r.get("room") or "Без названия"))
@@ -346,6 +353,12 @@ if current==2:
                     st.caption(r.get('source','Источник не указан'))
                     if kind=='fail' and r.get('actual') is not None and r.get('required') is not None:
                         st.write('Разница до порога:',round(r['required']-r['actual'],2),'в единицах правила. Уточните применимость нормы.')
+            if references:
+                with st.expander(f'Справочные требования ({len(references)}) — без цветовой оценки'):
+                    st.caption('Эти пункты требуют анализа применимости. Они не являются подтверждёнными нарушениями или соответствиями.')
+                    for ref in references:
+                        st.write(f"• {ref.get('room','—')}: {ref.get('rule','—')}")
+                        st.caption(ref.get('source',''))
             st.markdown('<div class="ac-footnote">Проверка предварительная. Непроверенные требования и отсутствующие размеры не считаются соответствием.</div>',unsafe_allow_html=True)
     with st.container(border=True):
         st.subheader('✦ AI-помощник')
@@ -376,25 +389,27 @@ if current==2:
 
 # 3 — EXPORT, always derived from confirmed data and actual status results.
 st.markdown('<div class="ac-section-title"><h2>Отчёт по проекту</h2></div><p class="ac-subtitle">Результаты, экспликация, замечания и источники — в одном документе.</p>',unsafe_allow_html=True)
-card_metrics([('Помещений',len(rows),''),('Соответствует',passed,'pass'),('Отклонений',failed,'fail'),('Уточнить',unknown,'unknown')])
+card_metrics([('Проверено численно',passed+failed,''),('Соответствует',passed,'pass'),('Отклонений',failed,'fail'),('Нужны данные',unknown,'unknown')])
 res=pd.DataFrame([{
     'Помещение':r.get('room',''),'Правило базы':r.get('rule',''),'Статус':r.get('status',''),
     'Факт':r.get('actual'),'Порог':r.get('required'),'Источник и пункт':r.get('source',''),
     'Рекомендация':('Уточнить применимость, исходные данные и проектное решение.' if r['status']!='Соответствует правилу базы' else 'Отклонение по этому правилу не выявлено.')
-} for r in results],columns=['Помещение','Правило базы','Статус','Факт','Порог','Источник и пункт','Рекомендация'])
+} for r in scored],columns=['Помещение','Правило базы','Статус','Факт','Порог','Источник и пункт','Рекомендация'])
 exp=dataframe_for_rows(rows).rename(columns={'name':'Помещение','floor':'Этаж','cat':'Категория','area':'Площадь, м²','width':'Ширина, м','height':'Высота, м','evidence':'Подпись на плане'})
 exp['Категория']=exp['Категория'].apply(lambda v:LABELS.get(v,v))
 summary=pd.DataFrame([{
     'Объект':object_type,'Файл':st.session_state.get('file_name',''),'Страница PDF':st.session_state.get('page_number','—'),
     'Сумма известных площадей, м²':areas['area'],'Площадей нет':areas['missing'],'Соответствует':passed,
     'Отклонений':failed,'Уточнить':unknown,
-    'Ограничение':'Предварительная учебная проверка. Не строительная экспертиза. Редакцию и применимость требований необходимо подтвердить.'
+    'Справочных записей':len(references), 'Ограничение':'Предварительная учебная проверка. Не строительная экспертиза. Редакцию и применимость требований необходимо подтвердить.'
 }])
 missing=res[~res['Статус'].isin(['Отклонение','Соответствует правилу базы'])]
 sheets={'01 Сводка':summary,'02 Экспликация':exp,
         '03 Отклонения':res[res['Статус']=='Отклонение'],'04 Все проверки':res,
         '05 Рекомендации':res[['Помещение','Правило базы','Рекомендация']],
         '06 Непроверенные':missing}
+if references:
+    sheets['08 Справочные пункты']=pd.DataFrame([{'Помещение':r.get('room',''),'Пункт':r.get('rule',''),'Причина':r.get('status',''),'Источник':r.get('source','')} for r in references])
 if st.session_state.get('ai_notes') or st.session_state.get('ai_answer'):
     sheets['07 AI рекомендации']=pd.DataFrame([{'Наблюдения ИИ':st.session_state.get('ai_notes',''),
                                                'Ответ ИИ':st.session_state.get('ai_answer','')}])
@@ -403,9 +418,9 @@ with st.container(border=True):
     st.dataframe(summary,hide_index=True,use_container_width=True)
     st.caption('Все подробные значения и ссылки на источники будут в файлах.')
     a,b=st.columns(2)
-    a.download_button('↓ Скачать PDF',data=pdf(sheets),file_name='ArchCheck_9_0_Отчет.pdf',
+    a.download_button('↓ Скачать PDF',data=pdf(sheets),file_name='ArchCheck_9_1_Отчет.pdf',
                       mime='application/pdf',use_container_width=True,type='primary')
-    b.download_button('↓ Скачать Excel',data=excel(sheets),file_name='ArchCheck_9_0_Проверка.xlsx',
+    b.download_button('↓ Скачать Excel',data=excel(sheets),file_name='ArchCheck_9_1_Проверка.xlsx',
                       mime='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',use_container_width=True)
 if st.button('← Вернуться к результатам'):go(2)
 st.markdown('<div class="ac-footnote">ArchCheck помогает на этапе проектирования и не заменяет проверку специалиста. Перед использованием нормативов подтвердите редакцию и назначение здания.</div>',unsafe_allow_html=True)
